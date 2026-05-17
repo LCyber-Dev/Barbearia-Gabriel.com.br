@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GABRIEL - Gestao Financeira</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.1/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" type="image/png" href="icone.png">
+  <script>const APP_NAME = "gabriel"; const DISPLAY_NAME = "GABRIEL"; const LOGIN_PASS = "Benicio0801";</script>
+</head>
+
+<body>
+  <nav class="main-nav">
+    <div class="nav-links">
+      <a href="index.html" class="nav-link gabriel active">GABRIEL</a>
+      <a href="index1.html" class="nav-link igor">IGOR</a>
+      <a href="index2.html" class="nav-link leticia">LETICIA</a>
+      <a href="index3.html" class="nav-link casa">CASA</a>
+    </div>
+  </nav>
+
+  <div id="loading-overlay">
+    <div class="loading-content">
+      <div class="loading-title">GABRIEL</div>
+      <div class="loading-track">
+        <div class="loading-fill" id="loading-fill"></div>
+      </div>
+      <div class="sparkles"><span class="spark"></span><span class="spark"></span><span class="spark"></span><span
+          class="spark"></span><span class="spark"></span><span class="spark"></span></div>
+      <div class="loading-progress"><span id="loading-percent">0%</span></div>
+    </div>
+  </div>
+  <canvas id="particles-canvas"></canvas>
+
+  <div class="container">
+    <header class="header">
+      <div class="header-content">
+        <div class="header-title-area">
+          <div class="hero-badge">Painel Financeiro Inteligente</div>
+          <h1><span class="scissors">&#9986;</span> GABRIEL</h1>
+          <p>Sistema de Gestão Financeira</p>
+          <div class="hero-description">
+            Visual mais claro, foco nas acoes principais e leitura mais facil para o usuario preencher e acompanhar tudo
+            sem se perder.
+          </div>
+          <div class="hero-highlights">
+            <span class="hero-pill">Mais simples de usar</span>
+            <span class="hero-pill">Mais organizado</span>
+            <span class="hero-pill">Mais rapido de entender</span>
+          </div>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card income" data-tooltip="Total de receitas do mês">
+            <img class="stat-icon-img" src="receita.png" alt="Receitas">
+            <div class="stat-label">Receitas</div>
+            <div class="stat-value income" id="total-income">R$ 0,00</div>
+          </div>
+          <div class="stat-card pix" data-tooltip="Total recebido via PIX">
+            <img class="stat-icon-img" src="pix.png" alt="PIX">
+            <div class="stat-label">PIX</div>
+            <div class="stat-value pix" id="total-pix">R$ 0,00</div>
+          </div>
+          <div class="stat-card card" data-tooltip="Total recebido via Cartão">
+            <img class="stat-icon-img" src="cartao.png" alt="Cartão">
+            <div class="stat-label">Cartão</div>
+            <div class="stat-value card" id="total-card">R$ 0,00</div>
+          </div>
+          <div class="stat-card cash" data-tooltip="Total recebido em Dinheiro">
+            <img class="stat-icon-img" src="dinheiro.png" alt="Dinheiro">
+            <div class="stat-label">Dinheiro</div>
+            <div class="stat-value cash" id="total-cash">R$ 0,00</div>
+          </div>
+          <div class="stat-card expense" data-tooltip="Total de despesas do mês">
+            <img class="stat-icon-img" src="despesa.png" alt="Despesas">
+            <div class="stat-label">Despesas</div>
+            <div class="stat-value expense" id="total-expenses">R$ 0,00</div>
+          </div>
+          <div class="stat-card profit" data-tooltip="Lucro líquido do mês">
+            <img class="stat-icon-img" src="lucro liquido.png" alt="Lucro">
+            <div class="stat-label">Lucro Líquido</div>
+            <div class="stat-value profit" id="total-profit">R$ 0,00</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="actions-bar">
+      <button class="theme-toggle-btn" id="theme-toggle" title="Alternar Modo Claro/Escuro">🌓</button>
+      <button class="btn btn-gold" onclick="openModal('income')"><span class="btn-icon">&#10133;</span> Nova
+        Receita</button>
+      <button class="btn btn-soft-danger" onclick="openModal('expense')"><span class="btn-icon">&#10134;</span> Nova
+        Despesa</button>
+      <button class="btn btn-gold" onclick="exportPDF()"><span class="btn-icon">&#128196;</span> Exportar PDF</button>
+    </div>
+
+    <section class="overview-panel">
+      <div class="overview-intro">
+        <div class="overview-label">Fluxo Rapido</div>
+        <h2>Use em 3 passos</h2>
+        <p>O sistema agora destaca o que fazer primeiro, onde preencher e onde analisar os resultados.</p>
+      </div>
+      <div class="overview-steps">
+        <div class="overview-step">
+          <div class="overview-step-number">1</div>
+          <strong>Cadastre categorias</strong>
+          <span>Adicione receitas e despesas usando os dois botoes principais.</span>
+        </div>
+        <div class="overview-step">
+          <div class="overview-step-number">2</div>
+          <strong>Selecione o periodo</strong>
+          <span>Troque ano e mes para ver exatamente a planilha que deseja preencher.</span>
+        </div>
+        <div class="overview-step">
+          <div class="overview-step-number">3</div>
+          <strong>Acompanhe os resultados</strong>
+          <span>Veja relatorio, totais e graficos sem precisar procurar informacoes.</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="tab-nav">
+      <button class="tab-btn active" onclick="switchTab('tab-resumo')">📊 RESUMO</button>
+      <button class="tab-btn" onclick="switchTab('tab-categorias')">📋 CATEGORIAS</button>
+      <button class="tab-btn" onclick="switchTab('tab-periodo')">📅 PERÍODO</button>
+      <button class="tab-btn" onclick="switchTab('tab-planilhas')">📑 PLANILHAS</button>
+      <button class="tab-btn" onclick="switchTab('tab-graficos')">📈 GRÁFICOS</button>
+    </div>
+
+    <div id="tab-resumo" class="tab-content active">
+      <!-- SAUDAÇÃO IA -->
+      <section class="glass-card ia-insights-card">
+        <div id="greeting-area" class="greeting-text"></div>
+        <div id="ai-analysis-content"></div>
+      </section>
+
+      <!-- RESUMO DESPESAS MENSAIS -->
+      <section class="glass-card">
+        <div class="card-header">
+          <h2 class="card-title"><span class="card-title-icon">&#128198;</span> DESPESAS POR MES</h2>
+          <button class="btn-minimize" onclick="toggleMinimize(this)"><span class="minimize-icon">-</span></button>
+        </div>
+        <p class="section-subtitle">Veja rapidamente qual mes concentrou mais gastos, sem precisar abrir os graficos
+          primeiro.</p>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Mês</th>
+                <th>Total Despesas</th>
+              </tr>
+            </thead>
+            <tbody id="monthly-expenses-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- RELATORIO -->
+      <section class="glass-card" id="resumo">
+        <div class="card-header">
+          <h2 class="card-title"><span class="card-title-icon">&#128203;</span> RELATORIO DO MES</h2>
+          <button class="btn-minimize" onclick="toggleMinimize(this)"><span class="minimize-icon">-</span></button>
+        </div>
+        <p class="section-subtitle">Resumo claro do que entrou, do que saiu e do lucro liquido do periodo selecionado.
+        </p>
+        <div id="movement-report-container"></div>
+      </section>
+    </div>
+
+    <div id="tab-categorias" class="tab-content">
+      <!-- CATEGORIAS -->
+      <section class="glass-card" id="categorias">
+        <div class="card-header">
+          <h2 class="card-title"><span class="card-title-icon">&#128202;</span> CATEGORIAS E SERVICOS</h2>
+          <div style="display:flex;align-items:center;gap:6px">
+            <button class="btn-help" onclick="showHelp('categorias')"
+              data-tooltip="Como funciona?"><span>?</span></button>
+            <button class="btn-minimize" onclick="toggleMinimize(this)"><span class="minimize-icon">-</span></button>
+          </div>
+        </div>
+        <p class="section-subtitle">Comece por aqui. Cadastre tudo o que entra e tudo o que sai para montar as planilhas
+          automaticamente.</p>
+        <div id="categories-container">
+          <div class="empty-state">
+            <div class="empty-state-icon">&#128203;</div>
+            <p>Nenhuma categoria cadastrada.<br><small style="font-size:.8rem">Use os botoes abaixo para
+                adicionar.</small></p>
+          </div>
+        </div>
+        <div class="form-row" style="margin-top:20px;gap:12px">
+          <button class="btn btn-gold" onclick="openModal('income')" style="width:100%"><span
+              class="btn-icon">&#10133;</span> Nova Receita</button>
+          <button class="btn btn-gold" onclick="openModal('expense')"
+            style="width:100%;background:linear-gradient(135deg,#ef4444,#dc2626)"><span class="btn-icon">&#10134;</span>
+            Nova Despesa</button>
+        </div>
+      </section>
+    </div>
+
+    <div id="tab-periodo" class="tab-content">
+      <!-- ANO E MES -->
+      <section class="glass-card" id="periodo">
+        <div class="card-header">
+          <h2 class="card-title"><span class="card-title-icon">&#128197;</span> PERIODO</h2>
+          <button class="btn-help" onclick="showHelp('selecao_mes')"
+            data-tooltip="Como funciona?"><span>?</span></button>
+        </div>
+        <p class="section-subtitle">Escolha o ano e o mes antes de preencher. Assim o usuario sempre sabe em qual
+          periodo esta trabalhando.</p>
+        <div
+          style="font-size:.75rem;color:var(--muted-foreground);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">
+          Ano</div>
+        <div class="period-selector" id="year-selector" style="flex-wrap:wrap;margin-bottom:16px"></div>
+        <div
+          style="font-size:.75rem;color:var(--muted-foreground);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">
+          Mês</div>
+        <div class="period-selector month-grid" id="month-selector"></div>
+      </section>
+    </div>
+
+    <div id="tab-planilhas" class="tab-content">
+      <div id="planilhas" class="section-divider">
+        <span>Preenchimento Diario</span>
+        <p>As planilhas abaixo foram reorganizadas visualmente para facilitar o preenchimento e a leitura.</p>
+      </div>
+
+      <!-- PLANILHA PIX -->
+      <section class="glass-card">
+        <div class="card-header">
+          <h2 class="card-title"><span class="card-title-icon"><img src="pix.png" alt="PIX"></span> PLANILHA PIX</h2>
+          <div style="display:flex;align-items:center;gap:6px">
+            <button class="btn-help" onclick="showHelp('planilha_pix')"
+              data-tooltip="Como usar?"><span>?</span></button>
+            <button class="btn-minimize" onclick="toggleMinimize(this)"><span class="minimize-icon">-</span></button>
+          </div>
+        </div>
+        <p class="section-subtitle">Registre aqui os recebimentos via PIX. Valores fixos usam quantidade de ocorrencias;
+          valores variaveis aceitam o valor direto.</p>
+        <div class="table-container">
+          <table id="spreadsheet-pix">
+            <thead id="pix-header"></thead>
+            <tbody id="pix-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- PLANILHA CARTAO -->
+      <section class="glass-card">
+        <div class="card-header">
+          <h2 class="card-title"><span class="card-title-icon"><img src="cartao.png" alt="Cartao"></span> PLANILHA
+            CARTAO</h2>
+          <div style="display:flex;align-items:center;gap:6px">
+            <button class="btn-help" onclick="showHelp('planilha_pix')"
+              data-tooltip="Como usar?"><span>?</span></button>
+            <button class="btn-minimize" onclick="toggleMinimize(this)"><span class="minimize-icon">-</span></button>
+          </div>
+        </div>
+        <p class="section-subtitle">Use esta area para tudo que entra no cartao, mantendo a visualizacao separada e mais
+          facil de conferir.</p>
+        <div class="table-container">
+          <table>
+            <thead id="card-header"></thead>
+            <tbody id="card-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- PLANILHA DINHEIRO -->
+      <section class="glass-card">
+        <div class="card-header">
+          <h2 class="card-title"><span class="card-title-icon"><img src="dinheiro.png" alt="Dinheiro"></span> PLANILHA
+            DINHEIRO</h2>
+          <div style="display:flex;align-items:center;gap:6px">
+            <button class="btn-help" onclick="showHelp('planilha_pix')"
+              data-tooltip="Como usar?"><span>?</span></button>
+            <button class="btn-minimize" onclick="toggleMinimize(this)"><span class="minimize-icon">-</span></button>
+          </div>
+        </div>
+        <p class="section-subtitle">Preencha aqui os recebimentos em dinheiro para acompanhar esse canal sem misturar
+          com os demais.</p>
+        <div class="table-container">
+          <table>
+            <thead id="cash-header"></thead>
+            <tbody id="cash-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- PLANILHA TODOS (pagamento "all") -->
+      <section class="glass-card">
+        <div class="card-header">
+          <h2 class="card-title"><span class="card-title-icon">&#128176;</span> PLANILHA TODOS OS PAGAMENTOS</h2>
+          <button class="btn-minimize" onclick="toggleMinimize(this)"><span class="minimize-icon">-</span></button>
+        </div>
+        <p class="section-subtitle">Quando uma receita vale para todos os meios de pagamento, ela aparece nesta visao
+          geral.</p>
+        <div class="table-container">
+          <table>
+            <thead id="allincome-header"></thead>
+            <tbody id="allincome-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- PLANILHA DESPESAS -->
+      <section class="glass-card">
+        <div class="card-header">
+          <h2 class="card-title"><span class="card-title-icon"><img src="despesa.png" alt="Despesas"></span> PLANILHA
+            DESPESAS</h2>
+          <div style="display:flex;align-items:center;gap:6px">
+            <button class="btn-help" onclick="showHelp('planilha_despesas')"
+              data-tooltip="Como usar?"><span>?</span></button>
+            <button class="btn-minimize" onclick="toggleMinimize(this)"><span class="minimize-icon">-</span></button>
+          </div>
+        </div>
+        <p class="section-subtitle">Centralize aqui as saidas de dinheiro, incluindo contas fixas, parcelas e despesas
+          variaveis.</p>
+        <div class="table-container">
+          <table>
+            <thead id="expense-header"></thead>
+            <tbody id="expense-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <div id="tab-graficos" class="tab-content">
+      <!-- GRÁFICOS -->
+      <section class="glass-card" id="graficos">
+        <div class="card-header">
+          <h2 class="card-title"><span class="card-title-icon">&#128200;</span> GRAFICOS E ANALISES</h2>
+          <div style="display:flex;align-items:center;gap:6px">
+            <button class="btn-help" onclick="showHelp('graficos')"
+              data-tooltip="Como interpretar?"><span>?</span></button>
+            <button class="btn-minimize" onclick="toggleMinimize(this)"><span class="minimize-icon">-</span></button>
+          </div>
+        </div>
+        <p class="section-subtitle">Analises visuais com leitura mais limpa para entender tendencia, distribuicao e
+          desempenho do periodo.</p>
+        <div class="charts-grid">
+          <div class="chart-container">
+            <h3 class="chart-title">&#128994; Receitas por Categoria</h3>
+            <div class="chart-wrapper"><canvas id="income-pie-chart"></canvas></div>
+          </div>
+          <div class="chart-container">
+            <h3 class="chart-title">&#128308; Despesas por Categoria</h3>
+            <div class="chart-wrapper"><canvas id="expense-pie-chart"></canvas></div>
+          </div>
+          <div class="chart-container">
+            <h3 class="chart-title">&#128179; Formas de Pagamento</h3>
+            <div class="chart-wrapper"><canvas id="payment-pie-chart"></canvas></div>
+          </div>
+          <div class="chart-container" style="grid-column:1/-1">
+            <h3 class="chart-title">&#128202; Receitas vs Despesas - Diario</h3>
+            <div class="chart-wrapper" style="height:340px"><canvas id="line-chart"></canvas></div>
+          </div>
+          <div class="chart-container" style="grid-column:1/-1">
+            <h3 class="chart-title">&#128198; Evolucao Financeira - 12 Meses</h3>
+            <div class="chart-wrapper" style="height:320px"><canvas id="monthly-line-chart"></canvas></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- MODAL NOVA CATEGORIA -->
+  <div class="modal-overlay" id="modal">
+    <div class="modal">
+      <h2 id="modal-title">&#10133; NOVA CATEGORIA</h2>
+      <form id="category-form" onsubmit="addCategory(event)">
+        <input type="hidden" id="cat-type">
+
+        <div class="form-group">
+          <label>Nome da categoria</label>
+          <input type="text" id="cat-name" placeholder="Ex: Corte de cabelo / Aluguel" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group" id="value-group">
+            <label>Valor (R$)</label>
+            <input type="number" id="cat-value" placeholder="0,00" step="0.01" min="0">
+          </div>
+          <div class="form-group">
+            <label>Tipo de Valor</label>
+            <select id="cat-mode" required>
+              <option value="unit">Fixo - valor por ocorrencia</option>
+              <option value="variable">Variavel - preencher na tabela</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Pagamento (só receita) -->
+        <div class="form-group" id="payment-group">
+          <label>Forma de Pagamento</label>
+          <select id="cat-payment">
+            <option value="pix">PIX</option>
+            <option value="card">Cartao</option>
+            <option value="cash">Dinheiro</option>
+            <option value="all">Todos (PIX + Cartao + Dinheiro)</option>
+          </select>
+          <div class="hint-text">Selecione onde o pagamento vai aparecer. "Todos" registra na planilha geral.</div>
+        </div>
+
+        <!-- Vencimento (só despesa) -->
+        <div class="form-group" id="due-date-group" style="display:none">
+          <label>Dia do Vencimento</label>
+          <input type="number" id="cat-due-day" placeholder="1 a 31" min="1" max="31">
+        </div>
+
+        <!-- Parcelas (só despesa) -->
+        <div id="installment-area" style="display:none">
+          <div class="installments-group">
+            <label class="toggle-label">
+              <input type="checkbox" id="cat-has-installments">
+              <span>Esta despesa é parcelada?</span>
+            </label>
+            <div id="installment-fields" style="display:none;margin-top:14px">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Quantidade de Parcelas</label>
+                  <input type="number" id="cat-installments" value="2" min="2" placeholder="Ex: 12">
+                </div>
+                <div class="form-group">
+                  <label>Tipo de Parcela</label>
+                  <select id="installment-mode">
+                    <option value="total">Valor Total ÷ Parcelas (ex: R$1000 em 4x = R$250/mês)</option>
+                    <option value="fixed">Parcela Fixa (ex: R$250/mês por 4 meses)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Juros</label>
+                  <select id="cat-interest-type">
+                    <option value="none">Sem juros</option>
+                    <option value="monthly">Com juros mensal (%)</option>
+                  </select>
+                </div>
+                <div class="form-group" id="interest-rate-group" style="display:none">
+                  <label>Taxa de Juros (% ao mês)</label>
+                  <input type="number" id="cat-interest-rate" step="0.01" placeholder="Ex: 1.99">
+                </div>
+              </div>
+              <div id="installment-preview"></div>
+            </div>
+          </div>
+
+          <div class="installments-group">
+            <label class="toggle-label">
+              <input type="checkbox" id="cat-fixed-contract">
+              <span>Despesa fixa por período determinado?</span>
+            </label>
+            <div id="fixed-contract-fields" style="display:none;margin-top:12px">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Duração</label>
+                  <input type="number" id="cat-contract-duration" min="1" placeholder="Ex: 12">
+                </div>
+                <div class="form-group">
+                  <label>Unidade</label>
+                  <select id="cat-contract-unit">
+                    <option value="months">Meses</option>
+                    <option value="days">Dias (no mês atual)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" onclick="closeModal()">Cancelar</button>
+          <button type="submit" class="btn btn-gold">&#10003; Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL DETALHES -->
+  <div class="modal-overlay" id="detail-modal">
+    <div class="modal">
+      <h2 id="detail-title">DETALHES</h2>
+      <div id="detail-content" style="margin-bottom:20px"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-gold" id="settle-btn-detail" style="display:none">Quitada</button>
+        <button type="button" class="btn btn-outline" onclick="closeDetailModal()">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOGIN -->
+  <div class="login-overlay" id="login-overlay">
+    <div class="login-card">
+      <h2>&#128274; GABRIEL</h2>
+      <form id="login-form">
+        <div class="form-group">
+          <label>Senha</label>
+          <input type="password" id="login-password" placeholder="Digite sua senha" required>
+        </div>
+        <div class="login-error" id="login-error"></div>
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-gold" style="width:100%;justify-content:center">Entrar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- AJUDA -->
+  <div class="help-overlay" id="help-overlay">
+    <div class="help-card">
+      <button class="help-close" onclick="closeHelp()">x</button>
+      <h3 id="help-title"></h3>
+      <div class="help-content" id="help-content"></div>
+    </div>
+  </div>
+
+  <script>
+    function toggleMinimize(btn) {
+      const card = btn.closest(".glass-card")
+      const isMin = card.classList.toggle("minimized")
+      btn.querySelector(".minimize-icon").textContent = isMin ? "+" : "-"
+    }
+
+    document.querySelectorAll('.nav-link').forEach(link => {
+      link.addEventListener('click', e => {
+        // Mantém comportamento normal para links de navegação entre páginas
+      })
+    })
+  </script>
+  <script src="script-engine.js"></script>
+</body>
+
+</html>
